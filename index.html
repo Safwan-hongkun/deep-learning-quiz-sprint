@@ -2484,12 +2484,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
   .sprint-main{grid-template-columns:1fr 1.4fr}.sprint-actions{grid-column:1/-1;flex-direction:row}.sprint-actions .btn{flex:1}
 }
 @media(max-width:768px){
-  .header{padding:10px 12px;gap:10px}.logo{width:100%;display:flex;align-items:center;justify-content:space-between}.logo a{margin-left:6px}
+  .header{position:static;top:auto;padding:10px 12px;gap:10px;z-index:auto}.logo{width:100%;display:flex;align-items:center;justify-content:space-between}.logo a{margin-left:6px}
+  .layout{min-height:0}
   .toolbar{display:grid;grid-template-columns:1fr 1fr;width:100%}.toolbar .search-wrap{grid-column:1/-1;max-width:none}.toolbar .btn{min-height:36px}
   .mobile-tag{display:block}.stat-bar{width:100%;justify-content:space-between;gap:6px}.main{padding:12px}
   .sprint-main{grid-template-columns:1fr;padding:16px;gap:16px}.sprint-actions{grid-column:auto}.sprint-count{font-size:22px}.sprint-count span{font-size:32px}
   .insight-strip{padding:9px 16px;gap:10px}.q-head{padding:13px 12px 9px}.opts{padding:0 12px 12px}.q-footer{padding:0 12px 12px;flex-wrap:wrap}.q-num{display:none}
-  .score-float{left:12px;right:12px;bottom:12px;text-align:center}
+  .score-float,.score-float.show{display:none!important}
 }
 @media(max-width:430px){
   .toolbar{grid-template-columns:1fr}.toolbar .search-wrap{grid-column:auto}.sprint-actions{flex-direction:column}.logo a:first-of-type{display:none}
@@ -3051,6 +3052,8 @@ function exitSession(shouldRender=true){
 function updateSessionScore(){
   const done = Object.values(sessionResults).filter(r=>r.answered).length;
   const correct = Object.values(sessionResults).filter(r=>r.correct).length;
+  const modeLabel = sessionMode==='due' ? '到期复习' : '今日智能冲刺';
+  document.getElementById('modeText').textContent = `${modeLabel} · 已完成 ${done}/${randomSet.length} · 答对 ${correct}`;
   document.getElementById('scoreFloat').textContent = `本轮 ${done}/${randomSet.length} · 答对 ${correct}`;
 }
 
