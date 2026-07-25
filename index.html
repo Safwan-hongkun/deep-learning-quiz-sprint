@@ -1354,8 +1354,8 @@ tags:['upper-bound']},
 const QUIZ_2C = [
 {id:'2_j_1',source:'2.txt',type:'judge',topic:'mini-batch速度',
 q:'mini-batch迭代一次（计算1个mini-batch），要比批量梯度下降迭代一次快。',
-opts:['对','错'],answer:'对',
-explain:'批量GD的"一次迭代"需要遍历全部数据才能更新一次参数。mini-batch只需看一个batch（如256条）就更新一次参数，单次迭代明显更快。',
+opts:['对','错'],answer:'错',
+explain:'【结论】错。一个mini-batch只处理部分样本，计算量通常小于全批量的一次迭代，因此在大规模数据上往往更快；但题干使用了绝对表述“要比……快”。实际速度还受数据规模、硬件并行效率和固定开销影响，不能保证必然更快。【易错点】若题干改为“在大规模数据集上通常更快”，才可判断为对。',
 tags:['minibatch']},
 
 {id:'2_j_2',source:'2.txt',type:'judge',topic:'神经风格迁移监督学习',
@@ -2630,7 +2630,7 @@ const THEME_KEY = 'quiz_theme';
 const WRONG_BOOK_KEY = 'quiz_wrong_book';
 const ATTEMPT_LOG_KEY = 'quiz_attempt_log_v2';
 const CONTENT_VERSION_KEY = 'quiz_content_version';
-const CURRENT_CONTENT_VERSION = '2026-07-15-audit-1';
+const CURRENT_CONTENT_VERSION = '2026-07-25-minibatch-answer-1';
 const EXAM_DATE = new Date(2026, 6, 26);
 function loadJSON(key, fallback){
   try{ return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
