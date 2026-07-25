@@ -1343,8 +1343,8 @@ tags:['split']},
 {id:'2_m_30',source:'2.txt',type:'multi',topic:'上限分析',
 q:'进行上限分析有什么好处？（多选）',
 opts:['A. 为算法提供额外训练数据','B. 帮助分析流水线哪个部分对整个系统提高最大','C. 让我们知道某模块需不需要花精力改进','D. 不会帮助分析出哪部分是high bias哪部分是high variance'],
-answer:'BCD',
-explain:'【结论】BCD。上限分析把某模块临时替换为近乎完美输出，观察端到端指标提升，从而定位最值得投入的环节（B、C）。D也正确：它用于模块优先级，不直接诊断某学习算法是高偏差还是高方差。A错误：它不会产生额外训练数据。',
+answer:'BC',
+explain:'【PDF红色答案】BC。上限分析把某个流水线模块临时替换为近乎完美的输出，再观察端到端指标提升：提升越大，该模块越值得优先优化，所以B、C正确。A错误：上限分析不会产生额外训练数据。D虽提到它不直接诊断high bias/high variance，但这是限制而非题目所问的“好处”，本卷不选D。【冲刺记忆】上限分析看两件事：哪里提升最大、哪里值得投入。',
 tags:['upper-bound']},
 ];
 
@@ -1372,8 +1372,8 @@ tags:['split']},
 
 {id:'2_j_4',source:'2.txt',type:'judge',topic:'SVM归一化',
 q:'SVM中使用高斯核函数之前通常会进行特征归一化，经过特征归一化得到的新特征优于旧特征。',
-opts:['对','错'],answer:'错',
-explain:'归一化不是让特征"更好"，而是让不同量纲的特征处于相同尺度，使高斯核的距离计算更公平。归一化后的特征不一定"优于"原始特征，只是使SVM更合适地计算核函数。',
+opts:['对','错'],answer:'对',
+explain:'【PDF红色答案】对。高斯核SVM依赖样本间的距离；若特征量纲差异很大，数值范围大的特征会主导距离。归一化使各维尺度可比，通常能改善核函数计算、训练稳定性和分类效果，因此本题按“对”处理。【易错点】严格来说，归一化不保证在所有数据集上都提升性能；这里采用本卷考试口径。',
 tags:['svm']},
 
 {id:'2_j_5',source:'2.txt',type:'judge',topic:'深度学习框架',
@@ -2630,7 +2630,7 @@ const THEME_KEY = 'quiz_theme';
 const WRONG_BOOK_KEY = 'quiz_wrong_book';
 const ATTEMPT_LOG_KEY = 'quiz_attempt_log_v2';
 const CONTENT_VERSION_KEY = 'quiz_content_version';
-const CURRENT_CONTENT_VERSION = '2026-07-25-minibatch-answer-1';
+const CURRENT_CONTENT_VERSION = '2026-07-25-pdf-red-answers-1';
 const EXAM_DATE = new Date(2026, 6, 26);
 function loadJSON(key, fallback){
   try{ return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
