@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>深度学习冲刺刷题系统</title>
+<title>深度学习299题刷题系统</title>
 <script>
 // ── 知识点 data-id → 题库真实tag 统一映射表 ──
 // 路径图(深度学习_优化版.html)的 data-id 与题库 tag 名称不一致时在此桥接
@@ -2435,6 +2435,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
 .badge-multi{background:var(--orange-bg);color:var(--orange);}
 .badge-judge{background:var(--green-bg);color:var(--green);}
 .badge-src{background:var(--surface2);color:var(--muted);}
+.badge-predicted{background:rgba(227,179,65,.10);border:1px solid rgba(227,179,65,.32);color:var(--yellow);}
+.q-card.predicted{border-left:3px solid var(--yellow);}
 
 /* 选项 */
 .opts{padding:0 16px 14px 54px;}
@@ -2503,6 +2505,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
 <header class="header">
   <div class="logo">
     深度学习刷题系统
+    <a href="深度学习_优化版.html" id="backToMap">← 学习路径图</a>
+    <a href="calendar.html" style="color:var(--orange);text-decoration:none;font-size:12px;font-weight:400;margin-left:6px;">📅 备考日历</a>
   </div>
   <div class="toolbar">
     <select class="sel" id="filterType">
@@ -2526,7 +2530,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
     </select>
     <select class="sel mobile-tag" id="mobileTag"><option value="">全部知识点</option></select>
     <div class="search-wrap"><input class="search-input" id="searchInput" type="search" placeholder="搜索题干或知识点" aria-label="搜索题目"></div>
-    <button class="btn btn-primary" id="randomBtn">智能 20 题</button>
+    <button class="btn btn-primary" id="randomBtn">必考冲刺 50 题</button>
     <button class="btn btn-danger" id="wrongBookBtn">错题本 (<span id="wrongBookCount">0</span>)</button>
     <button class="btn" id="resetAllBtn">重置记录</button>
     <button class="btn" id="themeBtn" aria-label="切换深浅色" title="切换深浅色">☀/☾</button>
@@ -2570,12 +2574,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
           <div class="today-meta"><span>待复习 <b id="dueCount">0</b></span><span>未覆盖 <b id="unseenCount">299</b></span><span>连续掌握 <b id="masteredCount">0</b></span></div>
         </div>
         <div class="sprint-actions">
-          <button class="btn btn-primary" id="sprintBtn">开始今日冲刺</button>
+          <button class="btn btn-primary" id="sprintBtn">刷必考 50 题</button>
           <button class="btn" id="reviewDueBtn">复习到期错题</button>
         </div>
       </div>
       <div class="insight-strip">
-        <span id="dailyAdvice">优先扫清未做题，再回收错题。</span>
+        <span id="dailyAdvice">每轮固定包含预测 40 题，再补 10 道单选薄弱题。</span>
         <span>当前薄弱点 <b id="weakTopic">暂无</b></span>
       </div>
     </section>
@@ -2592,7 +2596,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
     <h2 id="modalTitle">本组答题完成！</h2>
     <p id="modalDesc"></p>
     <div class="modal-btns">
-      <button class="btn btn-primary" id="modalRetry">再来一组</button>
+      <button class="btn btn-primary" id="modalRetry">再刷 50 题</button>
       <button class="btn" id="modalClose">关闭</button>
     </div>
   </div>
@@ -2605,6 +2609,20 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
 // ── 合并所有题目数据 ──
 const ALL = [...QUIZ_DATA, ...QUIZ_2A, ...QUIZ_2B, ...QUIZ_2C, ...QUIZ_3A, ...QUIZ_3B, ...QUIZ_3C];
 applyQuizEnhancements(ALL);
+
+// 0726预测必考题：20单选 + 10多选 + 10判断。正常列表置顶，每轮50题固定包含。
+const PREDICTED_40_IDS = [
+  '3_s_17','1_s_18','2_s_12','2_s_18','3_s_5','2_s_6','1_s_21','3_s_14','2_s_30','1_s_15',
+  '2_s_27','2_s_37','1_s_13','3_s_18','2_s_4','2_s_10','3_s_24','1_s_34','1_s_4','3_s_30',
+  '3_m_3','1_m_14','2_m_30','2_m_21','3_m_1','2_m_7','2_m_22','2_m_23','3_m_20','1_m_1',
+  '3_j_23','3_j_26','2_j_2','1_j_3','1_j_19','3_j_2','1_j_1','3_j_16','2_j_1','2_j_4'
+];
+const PREDICTED_ID_SET = new Set(PREDICTED_40_IDS);
+const predictedQuestions = PREDICTED_40_IDS.map(id=>ALL.find(q=>q.id===id)).filter(Boolean);
+const predictedTypeCounts = ['single','multi','judge'].map(type=>predictedQuestions.filter(q=>q.type===type).length);
+if(predictedQuestions.length!==40 || predictedTypeCounts.join(',')!=='20,10,10'){
+  throw new Error('预测40题配置不完整，请检查题目ID。');
+}
 
 // ── 持久化 ──
 const STORE = 'quiz_records_v1';
@@ -2684,7 +2702,7 @@ let sessionResults = {};
 let sessionMode = 'smart';
 let searchQuery = '';
 
-function currentPageSize(){ return isRandom ? 20 : PAGE_SIZE; }
+function currentPageSize(){ return isRandom ? Math.max(1,randomSet.length) : PAGE_SIZE; }
 
 // ── 知识点标签映射（中文） ──
 const TAG_LABELS = {
@@ -2789,7 +2807,7 @@ function applyFilter(){
       if(!haystack.includes(searchQuery)) return false;
     }
     return true;
-  });
+  }).sort((a,b)=>Number(PREDICTED_ID_SET.has(b.id))-Number(PREDICTED_ID_SET.has(a.id)));
   renderPage();
   updateStats();
 }
@@ -2841,12 +2859,14 @@ function renderQ(q, num){
   const memoryHtml = q.memory ? `<div class="memory-tip"><b>冲刺口诀：</b>${q.memory}</div>` : '';
   const mastery = history.correctStreak>=2 ? '<span class="mastery good">已掌握</span>' : history.wrongCount ? `<span class="mastery risk">错 ${history.wrongCount} 次</span>` : '';
   const weakLabel = wrongBook.includes(q.id) ? '取消薄弱标记' : '标记薄弱';
-  return `<div class="q-card ${cardCls}" id="card_${q.id}" data-id="${q.id}">
+  const predicted = PREDICTED_ID_SET.has(q.id);
+  return `<div class="q-card ${predicted?'predicted':''} ${cardCls}" id="card_${q.id}" data-id="${q.id}">
     <div class="q-head">
       <span class="q-num">${num}.</span>
       <div style="flex:1">
         <div class="q-meta">
           <span class="badge ${typeCls}">${typeLabel}</span>
+          ${predicted?'<span class="badge badge-predicted">预测必考</span>':''}
           <span class="badge badge-src">${q.source}</span>
           <span style="font-size:12px;color:var(--muted)">${q.topic}</span>
         </div>
@@ -3017,6 +3037,30 @@ function selectDiverseQuestions(pool, limit){
   return selected;
 }
 
+function shuffleQuestions(list){
+  const shuffled = [...list];
+  for(let i=shuffled.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+  }
+  return shuffled;
+}
+
+function buildPredictedExamSet(){
+  const extraPool = ALL
+    .filter(q=>q.type==='single' && !PREDICTED_ID_SET.has(q.id))
+    .map(q=>({q,score:questionPriority(q)}))
+    .sort((a,b)=>b.score-a.score)
+    .map(item=>item.q);
+  const extras = selectDiverseQuestions(extraPool,10);
+  const set = [...shuffleQuestions(predictedQuestions),...extras];
+  const counts = ['single','multi','judge'].map(type=>set.filter(q=>q.type===type).length);
+  if(set.length!==50 || counts.join(',')!=='30,10,10'){
+    throw new Error('50题组卷失败：题型应为30单选、10多选、10判断。');
+  }
+  return set;
+}
+
 function startSmart(mode='smart'){
   sessionMode = mode;
   let pool;
@@ -3024,15 +3068,17 @@ function startSmart(mode='smart'){
     pool = ALL.filter(q=>isDue(q.id)).sort((a,b)=>(records[b.id]?.wrongCount||0)-(records[a.id]?.wrongCount||0));
     if(!pool.length) pool = ALL.filter(q=>wrongBook.includes(q.id)).sort((a,b)=>(records[b.id]?.wrongCount||0)-(records[a.id]?.wrongCount||0));
   }else{
-    pool = ALL.map(q=>({q,score:questionPriority(q)})).sort((a,b)=>b.score-a.score).map(item=>item.q);
+    randomSet = buildPredictedExamSet();
   }
-  if(!pool.length){ alert('当前没有需要复习的错题，先完成今日冲刺吧。'); return; }
-  randomSet = selectDiverseQuestions(pool,20);
+  if(mode==='due'){
+    if(!pool.length){ alert('当前没有需要复习的错题，先完成必考冲刺吧。'); return; }
+    randomSet = selectDiverseQuestions(pool,20);
+  }
   sessionResults = {};
   isRandom = true;
   page = 1;
   renderPage();
-  document.getElementById('modeText').textContent = mode==='due' ? `到期复习 · ${randomSet.length} 题` : `今日智能冲刺 · ${randomSet.length} 题`;
+  document.getElementById('modeText').textContent = mode==='due' ? `到期复习 · ${randomSet.length} 题` : '必考冲刺 · 50题（预测40题 + 单选补强10题）';
   document.getElementById('modeNote').classList.add('show');
   document.getElementById('pagination').style.display='none';
   document.getElementById('scoreFloat').classList.add('show');
@@ -3052,7 +3098,7 @@ function exitSession(shouldRender=true){
 function updateSessionScore(){
   const done = Object.values(sessionResults).filter(r=>r.answered).length;
   const correct = Object.values(sessionResults).filter(r=>r.correct).length;
-  const modeLabel = sessionMode==='due' ? '到期复习' : '今日智能冲刺';
+  const modeLabel = sessionMode==='due' ? '到期复习' : '必考冲刺';
   document.getElementById('modeText').textContent = `${modeLabel} · 已完成 ${done}/${randomSet.length} · 答对 ${correct}`;
   document.getElementById('scoreFloat').textContent = `本轮 ${done}/${randomSet.length} · 答对 ${correct}`;
 }
@@ -3060,9 +3106,11 @@ function updateSessionScore(){
 function showRandomResult(){
   const correct = randomSet.filter(q=>sessionResults[q.id]?.correct).length;
   const total = randomSet.length;
+  const predictedCorrect = randomSet.filter(q=>PREDICTED_ID_SET.has(q.id) && sessionResults[q.id]?.correct).length;
+  const predictedTotal = randomSet.filter(q=>PREDICTED_ID_SET.has(q.id)).length;
   document.getElementById('modalTitle').textContent = `本组完成！得分 ${correct}/${total}`;
   const rate = Math.round(correct/total*100);
-  document.getElementById('modalDesc').textContent = `正确率 ${rate}%。${rate>=90?'本轮掌握稳定，继续推进未做题。':rate>=70?'把本轮错题再复习一次，效果会更稳。':'先看解析整理薄弱点，再开启下一轮。'}`;
+  document.getElementById('modalDesc').textContent = `${predictedTotal?`预测必考 ${predictedCorrect}/${predictedTotal} · `:''}正确率 ${rate}%。${rate>=90?'本轮掌握稳定，继续推进未做题。':rate>=70?'把本轮错题再复习一次，效果会更稳。':'先看解析整理薄弱点，再开启下一轮。'}`;
   document.getElementById('resultModal').classList.add('show');
 }
 
@@ -3114,7 +3162,7 @@ function updateSprintDashboard(){
   const due = ALL.filter(q=>isDue(q.id)).length;
   const mastered = ALL.filter(q=>(records[q.id]?.correctStreak||0)>=2).length;
   const todayDone = attemptLog.filter(x=>x.ts>=today).length;
-  const goal = Math.min(50,Math.max(20,Math.ceil((unseen+due)/Math.max(1,daysLeft))));
+  const goal = 50;
   const pct = Math.min(100,Math.round(todayDone/goal*100));
   document.getElementById('daysLeft').textContent = daysLeft;
   document.getElementById('todayDone').textContent = todayDone;
@@ -3126,8 +3174,8 @@ function updateSprintDashboard(){
   const phase = daysLeft>6 ? '第一阶段 · 全量覆盖' : daysLeft>3 ? '第二阶段 · 错题强化' : '最后阶段 · 查漏补缺';
   document.getElementById('sprintPhase').textContent = phase;
   document.getElementById('dailyAdvice').textContent = todayDone>=goal
-    ? '今日任务已完成，接下来只复习到期错题。'
-    : due>0 ? `先处理 ${due} 道到期错题，再推进未做题。` : '优先覆盖未做题，智能组卷会自动补入薄弱题。';
+    ? '今日50题已完成；再刷一轮仍会固定包含预测40题。'
+    : '每轮固定50题：预测40题 + 10道单选薄弱题。';
   document.getElementById('weakTopic').textContent = getWeakTopic();
 }
 
